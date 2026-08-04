@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monthly Calendar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: white;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        body.dark-theme {
+            background: #1a1a1a;
+            color: #e0e0e0;
+        }
+
+        .container {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        body.dark-theme .container {
+            background: #2a2a2a;
+            border-color: #444;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 15px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            background: #333;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s ease;
+        }
+
+        body.dark-theme button {
+            background: #555;
+        }
+
+        button:hover {
+            background: #555;
+        }
+
+        body.dark-theme button:hover {
+            background: #777;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        #themeToggle {
+            padding: 8px 12px;
+            font-size: 16px;
+        }
+
+        .month-year {
+            font-size: 20px;
+            font-weight: 600;
+            flex: 1;
+            text-align: center;
+        }
+
+        .weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .weekday {
+            text-align: center;
+            font-weight: 600;
+            font-size: 12px;
+            padding: 10px;
+            text-transform: uppercase;
+            color: #666;
+        }
+
+        body.dark-theme .weekday {
+            color: #999;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #ddd;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            background: white;
+            color: #333;
+            position: relative;
+        }
+
+        body.dark-theme .day {
+            background: #333;
+            color: #e0e0e0;
+            border-color: #555;
+        }
+
+        .day:hover:not(.empty) {
+            border-color: #333;
+            background: #f5f5f5;
+        }
+
+        body.dark-theme .day:hover:not(.empty) {
+            background: #444;
+            border-color: #666;
+        }
+
+        .day.empty {
+            cursor: default;
+            background: transparent;
+            border-color: transparent;
+        }
+
+        .day.empty:hover {
+            background: transparent;
+            border-color: transparent;
+        }
+
+        .day.completed {
+            background: white;
+            border-color: #ddd;
+            color: #333;
+        }
+
+        .day.target {
+            background: white;
+            border-color: #dda;
+            color: #333;
+        }
+
+
+        body.dark-theme .day.completed {
+            background: #333;
+            border-color: #555;
+            color: #e0e0e0;
+        }
+
+        .day.completed::after {
+            content: 'x';
+            position: absolute;
+            color: #d32f2f;
+            font-size: 24px;
+            font-weight: bold;
+            line-height: 1;
+        }
+
+        .day.target::after {
+            content: '◯';
+            position: absolute;
+            color: #d32f2f;
+            font-size: 54px;
+            font-weight: thin;
+            line-height: 1;
+        }
+
+        .day.target.completed::after {
+            content: 'x⃝' ;
+            position: absolute;
+            color: #d32f2f;
+            font-size: 34px;
+            font-weight: bold;
+            line-height: 1;
+        }
+
+        .day.today {
+            border-color: #333;
+            border-width: 2px;
+        }
+
+        body.dark-theme .day.today {
+            border-color: #999;
+        }
+
+        .info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f5f5f5;
+            border: 1px solid #ddd;
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-theme .info {
+            background: #333;
+            border-color: #555;
+            color: #999;
+        }
+
+        .completed-count {
+            font-weight: 600;
+            color: #d32f2f;
+        }
+
+        .countdown-section {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 0;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-theme .countdown-section {
+            background: #333;
+            border-color: #555;
+        }
+
+        .countdown-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        body.dark-theme .countdown-label {
+            color: #999;
+        }
+
+        #countdownDate {
+            width: 100%;
+            padding: 10px;
+            font-size: 14px;
+            border: 1px solid #ddd;
+            background: white;
+            color: #333;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-theme #countdownDate {
+            background: #444;
+            border-color: #666;
+            color: #e0e0e0;
+        }
+
+        #countdownDate:focus {
+            outline: none;
+            border-color: #333;
+        }
+
+        body.dark-theme #countdownDate:focus {
+            border-color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button id="prevBtn">← Prev</button>
+            <div class="month-year" id="monthYear"></div>
+            <button id="nextBtn">Next →</button>
+            <button id="themeToggle">🌙</button>
+        </div>
+
+        <div class="weekdays">
+            <div class="weekday">Sun</div>
+            <div class="weekday">Mon</div>
+            <div class="weekday">Tue</div>
+            <div class="weekday">Wed</div>
+            <div class="weekday">Thu</div>
+            <div class="weekday">Fri</div>
+            <div class="weekday">Sat</div>
+        </div>
+
+        <div class="calendar-grid" id="calendarGrid"></div>
+
+        <div class="info">
+            Days completed: <span class="completed-count" id="completedCount">0</span>
+            Days to go: <span class="to-go-count" id="to-go-Count">0</span>
+        </div>
+
+        <div class="countdown-section">
+            <div class="countdown-label">Count down to</div>
+            <input type="date" id="countdownDate">
+        </div>
+    </div>
+
+    <script>
+        let currentDate = new Date();
+        let completedDays = {};
+        let countdownDate = '';
+
+        // Load theme preference
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('calendarTheme');
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-theme');
+                document.getElementById('themeToggle').textContent = '☀️';
+            }
+        }
+
+        // Toggle theme
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            document.body.classList.toggle('dark-theme');
+            const isDark = document.body.classList.contains('dark-theme');
+            localStorage.setItem('calendarTheme', isDark ? 'dark' : 'light');
+            document.getElementById('themeToggle').textContent = isDark ? '☀️' : '🌙';
+        });
+
+        // Load completed days and countdown date from server on page load
+        async function loadData() {
+            try {
+                const response = await fetch('/api/calendar');
+                if (response.ok) {
+                    const data = await response.json();
+                    completedDays = data.completedDays || {};
+                    countdownDate = data.countdownDate || '';
+                    document.getElementById('countdownDate').value = countdownDate;
+                }
+            } catch (error) {
+                console.error('Error loading calendar data:', error);
+            }
+            renderCalendar();
+        }
+
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+
+            // Update month/year display
+            document.getElementById('monthYear').textContent = 
+                currentDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+            // Get first day of month and number of days
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const today = new Date();
+            const isCurrentMonth = today.getFullYear() === year && today.getMonth() === month;
+            const countdownDate = document.getElementById('countdownDate').value
+
+            // Clear calendar
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+
+            // Add empty cells for days before month starts
+            for (let i = 0; i < firstDay; i++) {
+                const emptyDiv = document.createElement('div');
+                emptyDiv.className = 'day empty';
+                grid.appendChild(emptyDiv);
+            }
+
+            // Add day cells
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayDiv = document.createElement('div');
+                dayDiv.className = 'day';
+                dayDiv.textContent = day;
+
+                const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+                // Check if this day is completed
+                if (completedDays[dateKey]) {
+                    dayDiv.classList.add('completed');
+                }
+
+                // Check if this is today
+                if (isCurrentMonth && day === today.getDate()) {
+                    dayDiv.classList.add('today');
+                }
+
+                // Check if this is completion day
+                if (dateKey === countdownDate) {
+                    dayDiv.classList.add('target');
+                }
+
+                // Add click handler
+                dayDiv.addEventListener('click', () => toggleDay(dateKey, dayDiv));
+                grid.appendChild(dayDiv);
+            }
+
+            updateCompletedCount();
+        }
+
+        async function toggleDay(dateKey, element) {
+            // Toggle completion status
+            if (completedDays[dateKey]) {
+                delete completedDays[dateKey];
+                element.classList.remove('completed');
+            } else {
+                completedDays[dateKey] = true;
+                element.classList.add('completed');
+            }
+
+            // Save to server
+            await saveData();
+            updateCompletedCount();
+        }
+
+        // Update countdown date when input changes
+        document.getElementById('countdownDate').addEventListener('change', async (e) => {
+            countdownDate = e.target.value;
+            renderCalendar();
+            await saveData();
+        });
+
+        async function saveData() {
+            try {
+                await fetch('/api/calendar', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        completedDays: completedDays,
+                        countdownDate: countdownDate
+                    })
+                });
+            } catch (error) {
+                console.error('Error saving calendar data:', error);
+                alert('Failed to save. Please try again.');
+            }
+        }
+
+        //Update the completed days and also the days to go until the selected date - Sean M
+        function updateCompletedCount() {
+            const completed_count = Object.keys(completedDays).length;
+            document.getElementById('completedCount').textContent = completed_count;
+
+            const today = new Date(Object.keys(completedDays).at(-1));
+            const completion_day = new Date(document.getElementById("countdownDate").value);
+            document.getElementById('to-go-Count').textContent = dateDiffInDays(today, completion_day);
+
+            if (parseInt(document.getElementById('to-go-Count').textContent) <= 0) {
+                document.getElementById('to-go-Count').textContent = "Party time woooooo!!!!!"
+            }
+            
+        }
+
+        //Gets the difference in days between two dates. Supports timzeone and DST
+        // a and b are javascript Date objects
+        function dateDiffInDays(a, b) {
+          const _MS_PER_DAY = 1000 * 60 * 60 * 24;
+          // Discard the time and time-zone information.
+          const utc1 = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+          const utc2 = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
+
+          return Math.floor((utc2 - utc1) / _MS_PER_DAY);
+        }
+
+        // Navigation handlers
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            renderCalendar();
+        });
+
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            renderCalendar();
+        });
+
+        // Initial load
+        loadTheme();
+        loadData();
+    </script>
+</body>
+</html>
